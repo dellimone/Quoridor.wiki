@@ -31,7 +31,7 @@ This keeps rule logic separate from board data and path logic, as discussed in t
 The method `canPlaceWall(GameState state, PlayerId player, Wall wall)` performs three checks:
 
 ### 1. Overlap Check
-```java
+```
 Set<BlockedEdge> existingBlocked = board.allBlockedEdges();
 
 for (BlockedEdge edge : wall.blockedEdges()) {
@@ -39,7 +39,7 @@ for (BlockedEdge edge : wall.blockedEdges()) {
         return false;
     }
 }
-
+```
 Since each wall blocks exactly two edges, once we place a new wall we need to ensure that no blocked edge of the same time already exists. This is done to prevent:
 - identical wall duplication;
 - partial overlap with existing walls.
@@ -49,7 +49,7 @@ Since each wall blocks exactly two edges, once we place a new wall we need to en
 boolean crosses = board.walls().stream()
         .anyMatch(wall1 -> wall1.position().equals(wall.position()) &&
                 wall1.orientation() != wall.orientation());
-
+```
 Two walls cannot:
 - share the same grid intersection AND
 - have perpendicular orientation
@@ -67,7 +67,7 @@ To achieve this we:
 
 And this is done by leveraging the `PathFinder`, based on BFS.
 
-<img width="1120" height="460" alt="image" src="https://github.com/user-attachments/assets/de9a687a-7661-4b0a-a2dd-a2ffb950680d" />
+<img width="1000" height="400" alt="image" src="https://github.com/user-attachments/assets/de9a687a-7661-4b0a-a2dd-a2ffb950680d" />
 
 
 ## PathFinder
