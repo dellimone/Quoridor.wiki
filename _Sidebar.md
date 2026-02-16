@@ -1,2 +1,2 @@
 - [[Home]]
-- [[_Architecture]]
+- [[Architecture]]
