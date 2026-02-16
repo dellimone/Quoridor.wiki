@@ -1,5 +1,6 @@
 - [[Home]]
 - [[Architecture]]
 - [[Implementation Details]]
+  - [[Game Engine]]
   - [[Pawn Movement Validator]]
   - [[Wall Placement Validator]]
