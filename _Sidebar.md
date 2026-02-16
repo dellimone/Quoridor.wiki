@@ -1,2 +1,5 @@
 - [[Home]]
 - [[Architecture]]
+- [[Implementation Details]]
+  - [[Pawn Movement Validator]]
+  - [[Wall Placement Validator]]
