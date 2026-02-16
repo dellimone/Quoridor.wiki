@@ -1,2 +1,2 @@
-- [[Pawn Move Validator]]
+- [[Pawn Movement Validator]]
 - [[Wall Placement Validator]]
