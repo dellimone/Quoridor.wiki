@@ -6,4 +6,4 @@
   - [[Pawn Movement Validator]]
   - [[Wall Placement Validator]]
   - [[Controller]]
-  - [[UI]]
+  - [[View]]
