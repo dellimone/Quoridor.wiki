@@ -20,6 +20,79 @@ Principle | Description
 
 # Main Components
 
+```mermaid
+classDiagram
+    direction TB
+
+    %% Interfaces (The Contract)
+    class GameView {
+        <<interface>>
+        +renderBoard(BoardViewModel)
+        +showError(String)
+        +setListener(ViewListener)
+    }
+
+    class ViewListener {
+        <<interface>>
+        +onCellClicked(int row, int col)
+        +onWallPlacement(int row, int col, Orientation orientation)
+        +onUndo()
+    }
+
+    %% Data Transfer Objects (The Records)
+    class BoardViewModel {
+        <<record>>
+        +Map playerPositions
+        +Set walls
+    }
+
+    class PlayerViewModel {
+        <<record>>
+        +String name
+        +int wallsRemaining
+        +boolean isCurrentPlayer
+    }
+
+    %% Swing Implementation (Concrete Classes)
+    class SwingGameView {
+        -BoardPanel boardPanel
+        -PlayerInfoPanel infoPanel
+        -JLayeredPane layeredPane
+    }
+
+    class BoardPanel {
+        -paintComponent(Graphics)
+        -handleMouseMove(MouseEvent)
+    }
+
+    class PlayerInfoPanel {
+        -updatePlayers(List~PlayerViewModel~)
+    }
+
+    %% Controller
+    class Controller {
+        +onCellClicked(int row, int col)
+        +updateView()
+    }
+
+    %% Relationships
+    Controller ..|> ViewListener : implements
+    SwingGameView ..|> GameView : implements
+    
+    Controller --> GameView : uses
+    SwingGameView --> ViewListener : forwards events
+
+    SwingGameView *-- BoardPanel : contains
+    SwingGameView *-- PlayerInfoPanel : contains
+
+    %% Data Dependencies
+    GameView ..> BoardViewModel : consumes
+    GameView ..> PlayerViewModel : consumes
+    PlayerInfoPanel ..> PlayerViewModel : renders
+    BoardPanel ..> BoardViewModel : renders
+```
+
+
 ## 1. The Records
 To ensure that the View cannot accidentally modify the state of the game, we utilize Records as **Data Transfer Objects**. 
 
