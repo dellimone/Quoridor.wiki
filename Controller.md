@@ -80,23 +80,23 @@ This is the central synchronization method. It fetches the state from the Engine
 #### 1. Board Update: `updateGameBoard(GameState)`
 
 * Iterates through all Players and Walls in the GameState.
-* *Flips* their coordinates back from Domain (Bottom) to View (Top).
-* Packs them into a BoardViewModel.
-* Calls view.renderBoard(viewModel).
+* Convert the coordinates back from Domain Row to View Row.
+* Packs them into a `BoardViewModel`.
+* Calls `view.renderBoard(viewModel)`.
 
-#### 2. Info Panel: `updateInfoPanel(GameState)V
+#### 2. Info Panel: `updateInfoPanel(GameState)`
 
-* Maps domain Player objects to PlayerViewModel.
+* Maps domain Player objects to `PlayerViewModel`.
 * Extracts generic data: Name, Walls remaining, "Is Current Player?".
 * Updates the side panel.
 
 #### 3. Highlights: `updateHighlights(GameState)`
 
-* Asks the engine: legalPawnDestinationsForPlayer().
-* *Flips* the resulting positions.
-* Calls view.highlightValidMoves().
+* Asks the engine: `engine.legalPawnDestinationsForPlayer(currentPlayer)`.
+* Calls `view.highlightValidMoves()`.
 
-mermaid
+
+```mermaid
 sequenceDiagram
     participant Controller
     participant Engine
@@ -104,31 +104,43 @@ sequenceDiagram
 
     Controller->>Engine: gameState()
     Engine-->>Controller: State { P1 at (8,4) }
-    
+
     Note over Controller: Flip Row: 8 - 8 = 0
-    
+
     Controller->>Controller: Create BoardViewModel
     Note right of Controller: P1 mapped to (0,4)
-    
+
     Controller->>View: renderBoard(viewModel)
     View->>View: Draw Pawn at Top-Center
+```
 
+### `onNewGame()`
 
+When `onNewGame()` is triggered:
+1. Maps the UI request (e.g., "4 Players") to the Domain Rule (`PlayerCount.FOUR_PLAYERS`).
+2. Resets the Engine.
+3. Clears any UI overlays (Game Over screens).
+4. Forces a full `updateView()`.
+
+### Undo
+
+1. Calls `engine.undo()`.
+2. Checks the boolean result.
+* `true`: The state was rolled back -> `updateView()`.
+* `false`: History was empty -> Show "Nothing to undo".
 
 ## Design Decisions
 
 ### Statelessness
 
-The Controller holds *no game state*. It relies entirely on engine.gameState(). This ensures that the UI never goes out of sync with the logical state (single source of truth).
+The Controller holds __no game state__. It relies entirely on `engine.gameState()`. This ensures that the UI never goes out of sync with the logical state (single source of truth).
 
-### View Models (DTOs)
+### View Models
 
 We introduced BoardViewModel and PlayerViewModel to decouple the layers.
 
-* *Benefit:* If we change the internal representation of a Wall or Player in the Domain, the View code does not break, provided the Controller maps it correctly to the ViewModel.
+* **The benefit:** If we change the internal representation of a Wall or Player in the Domain, the View code does not break, provided the Controller maps it correctly to the ViewModel.
 
-### Error Handling
 
-The Controller catches exceptions (like IllegalArgumentException for out-of-bounds clicks) and converts them into user-friendly view.showError() messages, preventing the application from crashing due to UI inputs.
 
 ***
