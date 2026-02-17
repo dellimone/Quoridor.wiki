@@ -5,3 +5,5 @@
   - [[Game Engine]]
   - [[Pawn Movement Validator]]
   - [[Wall Placement Validator]]
+  - [[Controller]]
+  - [[UI]]
