@@ -18,8 +18,8 @@ The `Controller` implements `ViewListener`. This interface is defined in the Vie
 
 One of the Controller's most critical responsibilities is **Coordinate Translation**.
 
-* **The View (Swing/UI)** uses a matrix-based coordinate system where (0,0) is the **Top-Left** corner.
-* **The Domain (Engine)** uses a Cartesian-based coordinate system where (0,0) is the **Bottom-Left** corner.
+* **The View (Swing/UI)** uses a matrix-based coordinate system where (0,0) is the **Top-Left** corner
+* **The Domain (Engine)** uses a Cartesian-based coordinate system where (0,0) is the **Bottom-Left** corner
 
 There were implemented two dinstinct function:
 * `private static int flipRow(int row)`: which `return MAX_ROW_INDEX - row` where `MAX_ROW_INDEX = 8`
@@ -38,20 +38,20 @@ When the user interacts with the application, the View calls methods defined in 
 
 `onCellClicked(int row, int col)`
 
-1. Converts the clicked row from View coordinates to Domain coordinates.
-2. Calls `engine.movePawn(currentPlayerId, target)`.
+1. Converts the clicked row from View coordinates to Domain coordinates
+2. Calls `engine.movePawn(currentPlayerId, target)`
 3. Return:
-* If `MoveResult.isValid()`: Triggers `updateView()`.
-* If `MoveResult.isWin()`: Instructs View to show Game Over dialog: `view.showGameOver(currentPlayerId)`.
-* Else: Instructs View to show an error message.
+* If `MoveResult.isValid()`: Triggers `updateView()`
+* If `MoveResult.isWin()`: Instructs View to show Game Over dialog: `view.showGameOver(currentPlayerId)`
+* Else: Instructs View to show an error message
 
 ### 2. Wall Placement
 
 `onWallPlacement(int row, int col, WallOrientation orientation)`
 
-1. Converts the intersection row using MAX_WALL_INDEX.
-2. Calls `engine.placeWall(currentPlayerId, wall)`.
-3. Updates view on success, shows error on failure.
+1. Converts the intersection row using MAX_WALL_INDEX
+2. Calls `engine.placeWall(currentPlayerId, wall)`
+3. Updates view on success, shows error on failure
 
 ```mermaid
 sequenceDiagram
@@ -79,21 +79,21 @@ This is the central synchronization method. It fetches the state from the Engine
 
 #### 1. Board Update: `updateGameBoard(GameState)`
 
-* Iterates through all Players and Walls in the GameState.
-* Convert the coordinates back from Domain Row to View Row.
-* Packs them into a `BoardViewModel`.
-* Calls `view.renderBoard(viewModel)`.
+* Iterates through all Players and Walls in the GameState
+* Convert the coordinates back from Domain Row to View Row
+* Packs them into a `BoardViewModel`
+* Calls `view.renderBoard(viewModel)`
 
 #### 2. Info Panel: `updateInfoPanel(GameState)`
 
-* Maps domain Player objects to `PlayerViewModel`.
-* Extracts generic data: Name, Walls remaining, "Is Current Player?".
-* Updates the side panel.
+* Maps domain Player objects to `PlayerViewModel`
+* Extracts generic data: Name, Walls remaining, boolean for current player
+* Updates the side panel
 
 #### 3. Highlights: `updateHighlights(GameState)`
 
-* Asks the engine: `engine.legalPawnDestinationsForPlayer(currentPlayer)`.
-* Calls `view.highlightValidMoves()`.
+* Asks the engine: `engine.legalPawnDestinationsForPlayer(currentPlayer)`
+* Calls `view.highlightValidMoves()`
 
 
 ```mermaid
@@ -117,17 +117,17 @@ sequenceDiagram
 ### `onNewGame()`
 
 When `onNewGame()` is triggered:
-1. Maps the UI request (e.g., "4 Players") to the Domain Rule (`PlayerCount.FOUR_PLAYERS`).
-2. Resets the Engine.
-3. Clears any UI overlays (Game Over screens).
-4. Forces a full `updateView()`.
+1. Maps the UI request (e.g., "4 Players") to the Domain Rule (`PlayerCount.FOUR_PLAYERS`)
+2. Resets the Engine
+3. Clears any UI overlays (Game Over screens)
+4. Forces a full `updateView()`
 
 ### Undo
 
-1. Calls `engine.undo()`.
-2. Checks the boolean result.
-* `true`: The state was rolled back -> `updateView()`.
-* `false`: History was empty -> Show "Nothing to undo".
+1. Calls `engine.undo()`
+2. Checks the boolean result
+* `true`: The state was rolled back -> `updateView()`
+* `false`: History was empty -> Show "Nothing to undo"
 
 ## Design Decisions
 
@@ -140,7 +140,5 @@ The Controller holds __no game state__. It relies entirely on `engine.gameState(
 We introduced BoardViewModel and PlayerViewModel to decouple the layers.
 
 * **The benefit:** If we change the internal representation of a Wall or Player in the Domain, the View code does not break, provided the Controller maps it correctly to the ViewModel.
-
-
 
 ***
